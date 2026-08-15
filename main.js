@@ -4,8 +4,10 @@ const { app, BrowserWindow, ipcMain } = require('electron')
 
 const bootStartedAt = process.hrtime.bigint()
 const smokeMode = process.env.DESKLAB_SMOKE === '1'
+const lifecycleSmokeMode = process.env.DESKLAB_LIFECYCLE_SMOKE === '1'
 const capturePath = process.env.DESKLAB_CAPTURE_PATH
 const demoFilePath = path.join(__dirname, 'test-fixtures', 'hello.md')
+let mainWindow = null
 
 function elapsedMilliseconds() {
   return Number(process.hrtime.bigint() - bootStartedAt) / 1_000_000
@@ -55,7 +57,7 @@ app.once('ready', () => {
 async function createWindow() {
   logEvent('create-window-start')
 
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1120,
     height: 720,
     show: false,
@@ -70,6 +72,15 @@ async function createWindow() {
 
   const { webContents } = mainWindow
 
+  mainWindow.once('close', () => {
+    logEvent('window-close-requested', { windowId: mainWindow.id })
+  })
+
+  mainWindow.once('closed', () => {
+    logEvent('window-closed')
+    mainWindow = null
+  })
+
   webContents.on('did-start-navigation', (_event, url, isInPlace, isMainFrame) => {
     if (isMainFrame && !isInPlace) {
       logEvent('renderer-navigation-start', { url })
@@ -82,6 +93,12 @@ async function createWindow() {
 
   webContents.once('did-finish-load', async () => {
     logEvent('renderer-finish-load', { rendererPid: webContents.getOSProcessId() })
+
+    if (lifecycleSmokeMode) {
+      logEvent('lifecycle-close-command-issued', { windowId: mainWindow.id })
+      mainWindow.close()
+      return
+    }
 
     if (!smokeMode) return
 
@@ -137,7 +154,7 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   logEvent('window-all-closed')
-  if (process.platform !== 'darwin') app.quit()
+  if (lifecycleSmokeMode || process.platform !== 'darwin') app.quit()
 })
 
 app.on('before-quit', () => {

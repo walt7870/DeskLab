@@ -80,3 +80,41 @@ test('DeskLab reaches the runtime panel through the Electron startup chain', asy
   assert.match(ipcEvent.demoFileText, /DeskLab/)
   assert.match(ipcEvent.demoFileText, /narrow, validated IPC capability/)
 })
+
+test('DeskLab records the close-to-quit lifecycle sequence', async () => {
+  const child = spawn(electronBinary, ['.'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      DESKLAB_LIFECYCLE_SMOKE: '1',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+
+  let stdout = ''
+  let stderr = ''
+  child.stdout.setEncoding('utf8')
+  child.stderr.setEncoding('utf8')
+  child.stdout.on('data', (chunk) => { stdout += chunk })
+  child.stderr.on('data', (chunk) => { stderr += chunk })
+
+  const timeout = setTimeout(() => child.kill('SIGKILL'), 30_000)
+  const exitCode = await new Promise((resolve) => child.once('close', resolve))
+  clearTimeout(timeout)
+  assert.equal(exitCode, 0, `Electron exited with ${exitCode}\n${stderr}`)
+
+  const events = stdout.split('\n').filter((line) => line.startsWith('{')).map((line) => JSON.parse(line))
+  const names = events.map(({ event }) => event)
+  const expected = [
+    'renderer-finish-load',
+    'lifecycle-close-command-issued',
+    'window-close-requested',
+    'window-closed',
+    'window-all-closed',
+    'before-quit',
+  ]
+  for (const name of expected) assert.ok(names.includes(name), `missing ${name}\n${stdout}`)
+  for (let index = 1; index < expected.length; index += 1) {
+    assert.ok(names.indexOf(expected[index - 1]) < names.indexOf(expected[index]), `${expected[index - 1]} must precede ${expected[index]}\n${stdout}`)
+  }
+})

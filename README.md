@@ -8,7 +8,7 @@
 - Renderer 点击按钮后调用 `window.deskLab.openDemoFile()`；
 - Preload 只暴露运行时信息和一个固定的读取操作；
 - Main 校验 `file://` 发送方，再读取 `test-fixtures/hello.md`；
-- 测试记录启动、页面加载、IPC 和进程指标；
+- 测试记录启动、页面加载、IPC、进程指标和窗口关闭到应用退出的生命周期顺序；
 - Forge 基础打包与原生模块 ABI 实验。
 
 ## 环境
@@ -36,6 +36,14 @@ npm test
 ```
 
 它会以 smoke 模式启动 Electron，验证 Main、Renderer、IPC 和运行时信息已经依次出现。
+
+单独观察关闭窗口后的生命周期日志：
+
+```bash
+DESKLAB_LIFECYCLE_SMOKE=1 npm run start
+```
+
+该命令在测试模式下加载窗口后请求关闭，依次输出 `window-close-requested`、`window-closed`、`window-all-closed` 与 `before-quit`。macOS 的正常交互关闭最后一个窗口不会自动调用退出；测试模式显式退出，确保命令能够结束并保留完整事件序列。
 
 生成基础应用目录：
 
