@@ -1,0 +1,19 @@
+node_modules/
+out/
+coverage/
+evidence/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# Local captures and media are not part of the runnable sample.
+captures/
+renders/
+audio/
+video/
+*.mp4
+*.mov
+*.m4v
+*.webm

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+    <title>DeskLab · Electron 启动链</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">DESKLAB / STARTUP TRACE</p>
+      <h1>一个窗口，三段启动</h1>
+      <p class="lede">操作系统装载运行时，Main 创建窗口，Renderer 加载页面。</p>
+
+      <ol class="chain" aria-label="Electron 启动链">
+        <li><span>01</span><strong>OS</strong><small>装载可执行文件</small></li>
+        <li><span>02</span><strong>Main</strong><small>执行应用入口</small></li>
+        <li><span>03</span><strong>BrowserWindow</strong><small>创建原生窗口</small></li>
+        <li><span>04</span><strong>Renderer</strong><small>导航并渲染页面</small></li>
+      </ol>
+
+      <section class="runtime">
+        <div>
+          <small>运行时组合</small>
+          <p data-runtime>读取中</p>
+        </div>
+        <div>
+          <small>目标平台</small>
+          <p data-platform>读取中</p>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="DeskLab 示例操作">
+        <div class="workspace__heading">
+          <div>
+            <small>真实操作</small>
+            <h2>读取应用内示例文档</h2>
+          </div>
+          <button type="button" data-open-demo>打开示例文档</button>
+        </div>
+        <p class="workspace__status" data-document-status>等待点击按钮</p>
+        <pre class="workspace__document" data-document>这里会显示 test-fixtures/hello.md 的内容。</pre>
+      </section>
+    </main>
+    <script src="renderer.js"></script>
+  </body>
+</html>

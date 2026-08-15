@@ -1,0 +1,23 @@
+{
+  "name": "desklab-electron-sample",
+  "productName": "DeskLab",
+  "version": "0.1.0",
+  "description": "Runnable Electron desktop, IPC, packaging, and native-module sample",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "package": "electron-forge package",
+    "package:with-native": "DESKLAB_INCLUDE_NATIVE=1 electron-forge package",
+    "make": "electron-forge make"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "7.11.2",
+    "@electron-forge/maker-zip": "7.11.2",
+    "electron": "43.3.0"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.10.0"
+  }
+}

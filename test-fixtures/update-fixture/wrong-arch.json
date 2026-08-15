@@ -1,0 +1,5 @@
+{
+  "releases": [
+    {"version":"1.2.0","platform":"darwin","arch":"x64","channel":"stable","file":"DeskLab-darwin-x64-1.2.0.zip","sha256":"fixture-x64-120"}
+  ]
+}
